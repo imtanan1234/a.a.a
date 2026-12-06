@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow · organize your learning</title>
+  <style>
+    /* ---------- GLOBAL RESET & THEME ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f5f7fc;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .app-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+      padding-bottom: 6px;
+      border-bottom: 3px solid #cbd5e1;
+    }
+
+    .header p {
+      color: #475569;
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+      font-weight: 400;
+    }
+
+    /* ---------- SECTION GRID ---------- */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ---------- TASK CARD (main section) ---------- */
+    .task-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      padding: 1.6rem 1.5rem 1.8rem;
+      border: 1px solid #e9eef4;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .task-card:hover {
+      box-shadow: 0 20px 30px -10px rgba(0, 40, 80, 0.12);
+      border-color: #cbd5e1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.6rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+
+    .card-header .icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .card-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+    }
+
+    /* ---------- INNER SECTIONS (note, routine, subjects) ---------- */
+    .inner-section {
+      margin-bottom: 1.4rem;
+    }
+
+    .inner-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-label span {
+      font-size: 1rem;
+    }
+
+    /* note / routine textarea style */
+    .note-routine-box {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border: 1px solid #e2e8f0;
+      transition: border 0.1s;
+    }
+
+    .note-routine-box:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .note-routine-box textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #1e293b;
+      resize: vertical;
+      min-height: 64px;
+      font-family: inherit;
+    }
+
+    .note-routine-box textarea::placeholder {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* subjects list */
+    .subjects-container {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-height: 56px;
+    }
+
+    .subjects-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .subject-tag {
+      background: white;
+      border-radius: 30px;
+      padding: 0.35rem 0.9rem 0.35rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e3c72;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      border: 1px solid #dbeafe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.1s;
+    }
+
+    .subject-tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0 2px 0;
+      transition: color 0.1s;
+    }
+
+    .subject-tag button:hover {
+      color: #e11d48;
+    }
+
+    .add-subject-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .add-subject-wrapper input {
+      flex: 1;
+      padding: 0.5rem 0.8rem;
+      border-radius: 30px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.1s, box-shadow 0.1s;
+      min-width: 100px;
+    }
+
+    .add-subject-wrapper input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .add-subject-wrapper button {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 30px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: #1e3c72;
+      cursor: pointer;
+      transition: all 0.1s;
+      line-height: 1;
+      padding-bottom: 2px;
+    }
+
+    .add-subject-wrapper button:hover {
+      background: #1e3c72;
+      color: white;
+      border-color: #1e3c72;
+    }
+
+    /* total subjects count indicator */
+    .subject-count-badge {
+      font-size: 0.8rem;
+      background: #eef2ff;
+      color: #1e3c72;
+      border-radius: 30px;
+      padding: 0.2rem 0.7rem;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    /* footer */
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1.5rem;
+    }
+
+    /* small adjust */
+    .empty-subjects {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-style: italic;
+      padding: 0.4rem 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .app-wrapper {
+        padding: 1.2rem 1rem;
+      }
+      .header h1 {
+        font-size: 2rem;
+      }
+      .task-card {
+        padding: 1.2rem;
+      }
+      .card-header h2 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <header class="header">
+      <h1>📚 StudyFlow</h1>
+      <p>organize · track · succeed</p>
+    </header>
+
+    <div class="sections-grid">
+      <!-- ========== SCHOOL SECTION ========== -->
+      <div class="task-card" id="section-school">
+        <div class="card-header">
+          <div class="icon">🏫</div>
+          <h2>School</h2>
+        </div>
+
+        <!-- Note -->
+        <div class="inner-section">
+          <div class="section-label"><span>📝</span> Note</div>
+          <div class="note-routine-box">
+            <textarea id="note-school" placeholder="Write your school notes here... e.g., homework, reminders, teacher instructions"></textarea>
+          </div>
+        </div>
+
+        <!-- Routine -->
+        <div class="inner-section">
+          <div class="section-label"><span>⏰</span> Routine</div>
+          <div class="note-routine-box">
+            <textarea id="routine-school" placeholder="School routine... e.g., 8:00 Math, 9:30 Science, 11:00 English"></textarea>
+          </div>
+        </div>
+
+        <!-- Total Subjects -->
+        <div class="inner-section">
+          <div class="section-label">
+            <span>📘</span> Total Subjects
+            <span id="count-school" class="subject-count-badge">0</span>
+          </div>
+          <div class="subjects-container" id="subjects-container-school">
+            <div class="subjects-list" id="subjects-list-school"></div>
+            <div class="add-subject-wrapper">
+              <input type="text" id="subject-input-school" placeholder="Add subject" maxlength="30">
+              <button id="add-subject-btn-school" title="Add subject">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== HOME TUTOR SECTION ========== -->
+      <div class="task-card" id="section-hometutor">
+        <div class="card-header">
+          <div class="icon">🧑‍🏫</div>
+          <h2>Home Tutor</h2>
+        </div>
+
+        <!-- Note -->
+        <div class="inner-section">
+          <div class="section-label"><span>📝</span> Note</div>
+          <div class="note-routine-box">
+            <textarea id="note-hometutor" placeholder="Notes for home tutor... e.g., topics to revise, doubts, test schedule"></textarea>
+          </div>
+        </div>
+
+        <!-- Routine -->
+        <div class="inner-section">
+          <div class="section-label"><span>⏰</span> Routine</div>
+          <div class="note-routine-box">
+            <textarea id="routine-hometutor" placeholder="Tutor routine... e.g., Mon/Wed/Fri 5-7pm, focus on algebra"></textarea>
+          </div>
+        </div>
+
+        <!-- Total Subjects -->
+        <div class="inner-section">
+          <div class="section-label">
+            <span>📘</span> Total Subjects
+            <span id="count-hometutor" class="subject-count-badge">0</span>
+          </div>
+          <div class="subjects-container" id="subjects-container-hometutor">
+            <div class="subjects-list" id="subjects-list-hometutor"></div>
+            <div class="add-subject-wrapper">
+              <input type="text" id="subject-input-hometutor" placeholder="Add subject" maxlength="30">
+              <button id="add-subject-btn-hometutor" title="Add subject">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SELF STUDY SECTION ========== -->
+      <div class="task-card" id="section-selfstudy">
+        <div class="card-header">
+          <div class="icon">📖</div>
+          <h2>Self Study</h2>
+        </div>
+
+        <!-- Note -->
+        <div class="inner-section">
+          <div class="section-label"><span>📝</span> Note</div>
+          <div class="note-routine-box">
+            <textarea id="note-selfstudy" placeholder="Self-study notes... e.g., topics to research, goals, revision points"></textarea>
+          </div>
+        </div>
+
+        <!-- Routine -->
+        <div class="inner-section">
+          <div class="section-label"><span>⏰</span> Routine</div>
+          <div class="note-routine-box">
+            <textarea id="routine-selfstudy" placeholder="Self-study routine... e.g., daily 2 hours, morning 6-8am"></textarea>
+          </div>
+        </div>
+
+        <!-- Total Subjects -->
+        <div class="inner-section">
+          <div class="section-label">
+            <span>📘</span> Total Subjects
+            <span id="count-selfstudy" class="subject-count-badge">0</span>
+          </div>
+          <div class="subjects-container" id="subjects-container-selfstudy">
+            <div class="subjects-list" id="subjects-list-selfstudy"></div>
+            <div class="add-subject-wrapper">
+              <input type="text" id="subject-input-selfstudy" placeholder="Add subject" maxlength="30">
+              <button id="add-subject-btn-selfstudy" title="Add subject">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>✏️ Your study companion — all sections save locally</p>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      // ----- DATA STORAGE KEY PREFIX -----
+      const STORAGE_PREFIX = 'studyflow_';
+
+      // ----- SECTION DEFINITIONS -----
+      const sections = [
+        { key: 'school', label: 'School' },
+        { key: 'hometutor', label: 'Home Tutor' },
+        { key: 'selfstudy', label: 'Self Study' }
+      ];
+
+      // ----- HELPER: get element by section key + suffix -----
+      const getEl = (sectionKey, suffix) => document.getElementById(`${suffix}-${sectionKey}`);
+
+      // ----- LOAD & SAVE NOTES / ROUTINES (using localStorage) -----
+      function initNotesAndRoutines() {
+        sections.forEach(({ key }) => {
+          // Note textarea
+          const noteEl = getEl(key, 'note');
+          const savedNote = localStorage.getItem(`${STORAGE_PREFIX}note_${key}`);
+          if (savedNote) noteEl.value = savedNote;
+
+          noteEl.addEventListener('input', (e) => {
+            localStorage.setItem(`${STORAGE_PREFIX}note_${key}`, e.target.value);
+          });
+
+          // Routine textarea
+          const routineEl = getEl(key, 'routine');
+          const savedRoutine = localStorage.getItem(`${STORAGE_PREFIX}routine_${key}`);
+          if (savedRoutine) routineEl.value = savedRoutine;
+
+          routineEl.addEventListener('input', (e) => {
+            localStorage.setItem(`${STORAGE_PREFIX}routine_${key}`, e.target.value);
+          });
+        });
+      }
+
+      // ----- SUBJECT MANAGEMENT (per section) -----
+      // Each section: subjects array stored in localStorage
+      // Format: subjects_<sectionKey> = JSON array of strings
+
+      // Load subjects for a section
+      function loadSubjects(sectionKey) {
+        const stored = localStorage.getItem(`${STORAGE_PREFIX}subjects_${sectionKey}`);
+        if (stored) {
+          try {
+            return JSON.parse(stored);
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      // Save subjects array
+      function saveSubjects(sectionKey, subjectsArray) {
+        localStorage.setItem(`${STORAGE_PREFIX}subjects_${sectionKey}`, JSON.stringify(subjectsArray));
+      }
+
+      // Render subjects list for a section
+      function renderSubjects(sectionKey) {
+        const subjectsListEl = getEl(sectionKey, 'subjects-list');
+        const countBadgeEl = getEl(sectionKey, 'count');
+        const subjects = loadSubjects(sectionKey);
+
+        // Clear list
+        subjectsListEl.innerHTML = '';
+
+        if (subjects.length === 0) {
+          const emptyMsg = document.createElement('div');
+          emptyMsg.className = 'empty-subjects';
+          emptyMsg.textContent = 'No subjects added yet';
+          subjectsListEl.appendChild(emptyMsg);
+        } else {
+          subjects.forEach((subject, index) => {
+            const tag = document.createElement('div');
+            tag.className = 'subject-tag';
+            tag.innerHTML = `
+              <span>${escapeHtml(subject)}</span>
+              <button data-index="${index}" data-section="${sectionKey}" title="Remove subject">×</button>
+            `;
+            // Add removal event listener to the button
+            const btn = tag.querySelector('button');
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const idx = Number(btn.dataset.index);
+              const section = btn.dataset.section;
+              removeSubject(section, idx);
+            });
+            subjectsListEl.appendChild(tag);
+          });
+        }
+
+        // Update count badge
+        if (countBadgeEl) {
+          countBadgeEl.textContent = subjects.length;
+        }
+      }
+
+      // Remove subject by index
+      function removeSubject(sectionKey, index) {
+        const subjects = loadSubjects(sectionKey);
+        if (index >= 0 && index < subjects.length) {
+          subjects.splice(index, 1);
+          saveSubjects(sectionKey, subjects);
+          renderSubjects(sectionKey);
+        }
+      }
+
+      // Add new subject
+      function addSubject(sectionKey) {
+        const inputEl = getEl(sectionKey, 'subject-input');
+        const subjectName = inputEl.value.trim();
+
+        if (subjectName === '') {
+          inputEl.focus();
+          return;
+        }
+
+        const subjects = loadSubjects(sectionKey);
+        // Optional: prevent duplicates? Not required, but we'll allow duplicates (user choice)
+        subjects.push(subjectName);
+        saveSubjects(sectionKey, subjects);
+        renderSubjects(sectionKey);
+
+        // Clear input
+        inputEl.value = '';
+        inputEl.focus();
+      }
+
+      // Basic HTML escaping to prevent XSS
+      function escapeHtml(str) {
+        return str.replace(/[&<>"]/g, function(m) {
+          if (m === '&') return '&amp;';
+          if (m === '<') return '&lt;';
+          if (m === '>') return '&gt;';
+          if (m === '"') return '&quot;';
+          return m;
+        });
+      }
+
+      // ----- SETUP SUBJECT INTERACTIONS FOR ALL SECTIONS -----
+      function initSubjects() {
+        sections.forEach(({ key }) => {
+          // Initial render
+          renderSubjects(key);
+
+          // Add button click
+          const addBtn = getEl(key, 'add-subject-btn');
+          const inputEl = getEl(key, 'subject-input');
+
+          addBtn.addEventListener('click', () => addSubject(key));
+
+          // Press Enter in input to add
+          inputEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addSubject(key);
+            }
+          });
+
+          // Also allow removal via delegation? Already handled per tag.
+          // But if we re-render we re-attach, so fine.
+        });
+      }
+
+      // ----- INITIALIZE EVERYTHING -----
+      function init() {
+        initNotesAndRoutines();
+        initSubjects();
+      }
+
+      // Run on DOM ready
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
